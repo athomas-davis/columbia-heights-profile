@@ -35,11 +35,17 @@
       rent: { parts: [[0, 500, 'Less than $500'], [500, 1000, '$500 to $999'], [1000, 1500, '$1,000 to $1,499'], [1500, 2000, '$1,500 to $1,999'], [2000, 2500, '$2,000 to $2,499'], [2500, 3000, '$2,500 to $2,999'], [3000, 0, '$3,000 or more']].map(function (r) { return [r[0], r[1], ['house', 'GROSS RENT', 'Occupied units paying rent', r[2]]]; }), said: ['house', 'GROSS RENT', 'Occupied units paying rent', 'Median (dollars)'] }
     },
     earlier: { at: { demo: OP('Demographic'), econ: OP('Economic'), house: OP('Housing'), social: OP('Social') }, keys: ['income', 'rent', 'poverty', 'childpoverty', 'burden', 'renters', 'uninsured', 'snap', 'ba', 'grad', 'nohs', 'under18', 'a65', 'foreign', 'spanish', 'limited', 'nocar'] },
-    // Consumer Price Index, yearly average (all items, U.S. cities), to put older dollars in newer ones
+    // Places the Census Bureau reports on, by its own codes. "area" is the survey area that holds all of Columbia
+    // Heights (its "Central" area of DC); every tract in the neighborhood is in it. Areas are redrawn after each Census.
+    places: { dc: '0400000US11', ward: '610XX00US11001', area: '795P200US1100105', tract: '1400000US' },
+    newest: ['income', 'rent', 'burden', 'poverty', 'childpoverty', 'snap', 'uninsured', 'unemployed', 'renters', 'nocar', 'home', 'under18', 'a65', 'hispanic', 'black', 'white', 'asian', 'foreign', 'limited'],
+    // The next neighborhood survey set and the day the Census Bureau says it comes out. The page mentions it only until then.
+    next: { years: '2021-2025', date: '2027-01-21' },
+    // Consumer Price Index, yearly average (all items, U.S. cities), to put older dollars in newer ones.
+    // The update job adds each new year; these are the starting point.
     cpi: { 2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702, 2024: 313.689 },
-    // 90% margins of error. DC's files leave them out, so these were worked out from the Census Bureau's own
-    // tables (data.census.gov, DP02 to DP05) on December 28, 2026. A new release needs a new set; without one,
-    // the page shows no margins. "middle" is the margin on the middle of the income and rent lists, in points.
+    // 90% margins of error for when the page has to add figures up from DC's files, which leave margins out.
+    // The saved figures do not use these: the update job reads margins from the Census Bureau.
     margins: { '2020-2024': { middle: { income: 5.5, rent: 7.6 },
       share: { under18: 3.6, a18: 1.6, a25: 2.7, a35: 2.6, a45: 2.1, a65: 1.7, hispanic: 3.4, white: 2.2, black: 5.7, asian: 1.8, multi: 1.4, otherrace: 0.6, foreign: 3.2, english: 3.5, spanish: 3.5, indo: 1.6, asianlang: 0.9, otherlang: 1.0, limited: 2.6, nohs: 2.0, hs: 3.6, some: 2.5, ba: 2.6, grad: 2.8, disability: 2.1, unemployed: 2.5, working: 1.8, uninsured: 2.1, publicins: 5.9, transit: 3.6, walk: 2.2, home: 4.1, drive: 2.8, othercommute: 1.8, alone: 5.0, married: 3.0, partners: 2.4, kids: 3.5, seniors: 1.9, seniorsalone: 1.6, inc25: 3.3, inc50: 3.0, inc100: 3.9, inc200: 3.4, incmore: 3.2, snap: 3.1, renters: 4.0, owners: 3.6, burden: 6.0, nocar: 5.1, longtime: 3.3, poverty: 4.0, childpoverty: 11.9, seniorpoverty: 8.1 },
       tract: { '11001002801': { income: 10289, poverty: 12.0 }, '11001002802': { income: 9739, poverty: 7.1 }, '11001002900': { income: 37803, poverty: 12.6 }, '11001003000': { income: 21070, poverty: 10.0 }, '11001003100': { income: 46788, poverty: 14.9 }, '11001003500': { income: 22212, poverty: 9.8 }, '11001003600': { income: 1403, poverty: 2.9 }, '11001003702': { income: 45757, poverty: 9.0 } } } },
