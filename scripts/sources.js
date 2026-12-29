@@ -3,10 +3,10 @@
 const UA = { 'user-agent': 'columbia-heights-profile (community.columbiaheightsdata.com)' }, wait = ms => new Promise(r => setTimeout(r, ms));
 const TABLES = { demo: 'DP05', econ: 'DP03', house: 'DP04', social: 'DP02' };
 
-async function get(url, tries = 8, ms = 45000) {   // the text, or null when the address does not exist
+async function get(url, tries = 12, ms = 45000) {   // the text, or null when the address does not exist
   let last; for (let i = 0; i < tries; i++) {
     try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) }), t = await r.text(); if (r.status === 404) return null; if (r.status === 400 && /no table/i.test(t)) return null; if (r.ok && t) return t; last = 'HTTP ' + r.status; } catch (e) { last = e.message; }   // an empty answer means the table is still being put together
-    await wait(1500 * (i + 1));
+    await wait(Math.min(60000, 1500 * Math.pow(1.7, i)));   // the Census site has bad spells of a few minutes
   }
   throw new Error(url + ': ' + last);
 }
@@ -14,6 +14,7 @@ const number = v => { const n = v == null || v === '' ? NaN : +v; return isNaN(n
 
 // One survey table for one place. set is '1Y2025' or '5Y2024'. null means it has not been released.
 async function table(set, code, geo) {
+  await wait(400);
   const t = await get('https://data.census.gov/api/access/data/table?id=ACSDP' + set + '.' + code + '&g=' + geo); if (!t) return null;
   const d = JSON.parse(t).response.data; if (!d || d.length < 2) throw new Error('No row for ' + geo + ' in ' + set);
   const o = {}; d[0].forEach((k, i) => { if (/^DP\d+_\d+P?[EM]$/.test(k)) o[k] = number(d[1][i]); else if (k === 'NAME' || k === 'GEO_ID') o[k] = d[1][i]; }); return o;

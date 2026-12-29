@@ -45,7 +45,7 @@ async function prices() {   // yearly average prices, to compare dollars across 
 }
 
 (async () => {
-  let d = old ? JSON.parse(JSON.stringify(old)) : null; const bad = [], tryit = async (name, f) => { try { return await f(); } catch (e) { bad.push(name); console.log('::error::' + name + ' did not update, so the saved figures stay. ' + e.message); return null; } };
+  let d = old ? JSON.parse(JSON.stringify(old)) : null; const bad = [], tryit = async (name, f) => { try { return await f(); } catch (e) { bad.push(name); console.log('::warning::' + name + ' did not update, so the saved figures stay. ' + e.message); return null; } };
   const n = await tryit('Neighborhood survey', neighborhood); if (n) { n.newest = d && d.newest; n.cpi = d && d.cpi; d = n; } if (!d) process.exit(1);
   const s = await tryit('One-year survey', survey), p = await tryit('Population estimates', population), c = await tryit('Prices', prices);
   d.newest = Object.assign({}, d.newest); if (s) d.newest.survey = s; if (p) d.newest.pop = p; if (c) d.cpi = c;
@@ -54,5 +54,6 @@ async function prices() {   // yearly average prices, to compare dollars across 
   // Note the check itself at least once a week. GitHub turns off scheduled jobs in a repository that goes 60 days without a change.
   if (!bad.length) { if (fresh || !old.checked || Date.parse(today) - Date.parse(old.checked) >= 6 * 864e5) d.checked = today; }
   if (fresh || (d.checked !== (old && old.checked))) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(d)); console.log(fresh ? 'Saved new figures.' : 'Nothing new. Noted the check.'); } else console.log('Nothing new.');
-  if (bad.length) process.exitCode = 1;
+  // A bad day at the source is quiet, since tomorrow's run tries again. Two weeks of them fails the job, and GitHub emails the owner.
+  if (bad.length && (!old || !old.checked || Date.parse(today) - Date.parse(old.checked) > 14 * 864e5)) process.exitCode = 1;
 })();
