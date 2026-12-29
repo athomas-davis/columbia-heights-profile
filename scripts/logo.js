@@ -10,7 +10,7 @@ function mark(k, x0, base) {
   o += `<path d="M${p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${s.line}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>` + p.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.1" fill="${s.paper}" stroke="${s.line}" stroke-width="2.8"/>`).join('');
   return { w: x - x0 - 3, svg: o };
 }
-const wrap = (w, h, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data, Washington, D.C., Neighborhood Profile">${i}</svg>`;
+const wrap = (w, h, i) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${h}" role="img" aria-label="Columbia Heights Data, Neighborhood Profile">${i}</svg>`;
 for (const k in SK) { const s = SK[k], t = lockup(T, 'Neighborhood Profile', { name: s.name, data: k === 'color' ? '#c4472c' : '#f0a83a', sub: s.sub }, 39), m = mark(k, t.w + 18, 108);
   fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(t.w + 18 + m.w + 4, 118, t.svg + m.svg));
   const m2 = mark(k, 4, 108); fs.writeFileSync(`${dir}/mark-${k}.svg`, wrap(m2.w + 8, 112, m2.svg)); }
